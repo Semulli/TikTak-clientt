@@ -124,6 +124,6 @@ export interface UserFormData {
   email: string;
   address: string;
   password: string;
-  confirmPassword: string;
+  confirmPassword?: string;
 }
 

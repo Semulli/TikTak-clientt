@@ -1,37 +1,42 @@
 import axios from "axios";
-
+// import { toast } from "react-hot-toast";
 // Input sanitization funksiyası
 export const sanitizeInput = (input: string): string => {
-  if (typeof input !== 'string') return '';
-  
+  if (typeof input !== "string") return "";
+
   return input
     .trim()
-    .replace(/[<>]/g, '') // HTML tag-ləri sil
-    .replace(/javascript:/gi, '') // JavaScript protocol-ları sil
-    .replace(/on\w+=/gi, '') // Event handler-ləri sil
-    .replace(/script/gi, '') // Script tag-ləri sil
-    .replace(/iframe/gi, '') // Iframe tag-ləri sil
-    .replace(/object/gi, '') // Object tag-ləri sil
-    .replace(/embed/gi, ''); // Embed tag-ləri sil
+    .replace(/[<>]/g, "") // HTML tag-ləri sil
+    .replace(/javascript:/gi, "") // JavaScript protocol-ları sil
+    .replace(/on\w+=/gi, "") // Event handler-ləri sil
+    .replace(/script/gi, "") // Script tag-ləri sil
+    .replace(/iframe/gi, "") // Iframe tag-ləri sil
+    .replace(/object/gi, "") // Object tag-ləri sil
+    .replace(/embed/gi, ""); // Embed tag-ləri sil
 };
 
 // Rate limiting üçün request counter
-const requestCounts: { [key: string]: { count: number; resetTime: number } } = {};
+const requestCounts: { [key: string]: { count: number; resetTime: number } } =
+  {};
 
 // Rate limiting funksiyası
-const checkRateLimit = (endpoint: string, limit: number = 10, windowMs: number = 60000): boolean => {
+const checkRateLimit = (
+  endpoint: string,
+  limit: number = 10,
+  windowMs: number = 60000
+): boolean => {
   const now = Date.now();
   const key = endpoint;
-  
+
   if (!requestCounts[key] || now > requestCounts[key].resetTime) {
     requestCounts[key] = { count: 1, resetTime: now + windowMs };
     return true;
   }
-  
+
   if (requestCounts[key].count >= limit) {
     return false;
   }
-  
+
   requestCounts[key].count++;
   return true;
 };
@@ -48,24 +53,26 @@ const api = axios.create({
 // ✅ Request interceptor - təhlükəsizlik tədbirləri
 api.interceptors.request.use((config) => {
   // Rate limiting yoxlaması
-  const endpoint = config.url || '';
+  const endpoint = config.url || "";
   if (!checkRateLimit(endpoint)) {
-    throw new Error('Rate limit exceeded. Please try again later.');
+    throw new Error("Rate limit exceeded. Please try again later.");
   }
 
   // Input sanitization (excluding address field for better UX)
-  if (config.data && typeof config.data === 'object') {
+  if (config.data && typeof config.data === "object") {
     const sanitizedData = Object.keys(config.data).reduce((acc, key) => {
       const value = config.data[key];
-      if (typeof value === 'string') {
+      if (typeof value === "string") {
         // Ünvan sahəsini sanitize etmə (backspace problemi üçün)
-        if (key === 'address') {
+        if (key === "address") {
           acc[key] = value;
         } else {
           acc[key] = sanitizeInput(value);
         }
       } else if (Array.isArray(value)) {
-        acc[key] = value.map(item => typeof item === 'string' ? sanitizeInput(item) : item);
+        acc[key] = value.map((item) =>
+          typeof item === "string" ? sanitizeInput(item) : item
+        );
       } else {
         acc[key] = value;
       }
@@ -92,16 +99,16 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => {
     // Response validation
-    if (response.data && typeof response.data === 'object') {
+    if (response.data && typeof response.data === "object") {
       // XSS protection - response data-nı sanitize et
       const sanitizeResponse = (obj: any): any => {
-        if (typeof obj === 'string') {
+        if (typeof obj === "string") {
           return sanitizeInput(obj);
         }
         if (Array.isArray(obj)) {
           return obj.map(sanitizeResponse);
         }
-        if (obj && typeof obj === 'object') {
+        if (obj && typeof obj === "object") {
           const sanitized: any = {};
           for (const key in obj) {
             if (obj.hasOwnProperty(key)) {
@@ -112,10 +119,10 @@ api.interceptors.response.use(
         }
         return obj;
       };
-      
+
       response.data = sanitizeResponse(response.data);
     }
-    
+
     return response;
   },
   (error) => {
@@ -134,9 +141,7 @@ api.interceptors.response.use(
       } else if (error.response?.status === 429) {
         console.error("Rate limit exceeded");
         // Rate limit exceeded - istifadəçiyə mesaj göstər
-        if (window.toast) {
-          window.toast.error("Çoxlu sorğu göndərdiniz. Zəhmət olmasa bir az gözləyin.");
-        }
+      
       }
     }
     return Promise.reject(error);

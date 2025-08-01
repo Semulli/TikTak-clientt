@@ -1,8 +1,8 @@
+import { BasketItemProps } from '@/interface/basket';
 import api from './api';
-import { BasketItem } from '@/store/basketStore';
 
 // Get basket items from API
-export const getBasketItems = async (): Promise<BasketItem[]> => {
+export const getBasketItems = async (): Promise<BasketItemProps[]> => {
   try {
     const response = await api.get('/basket');
     return response.data.data || response.data; // Handle different response structures
@@ -13,7 +13,7 @@ export const getBasketItems = async (): Promise<BasketItem[]> => {
 };
 
 // Add item to basket
-export const addToBasket = async (item: Omit<BasketItem, 'quantity'>): Promise<BasketItem> => {
+export const addToBasket = async (item: Omit<BasketItemProps, 'quantity'>): Promise<BasketItemProps> => {
   try {
     const response = await api.post('/basket/add', {
       product_id: item.id,
@@ -37,7 +37,7 @@ export const removeFromBasket = async (id: number): Promise<void> => {
 };
 
 // Update item quantity
-export const updateBasketQuantity = async (id: number, quantity: number): Promise<BasketItem> => {
+export const updateBasketQuantity = async (id: number, quantity: number): Promise<BasketItemProps> => {
   try {
     const response = await api.put(`/basket/update/${id}`, { 
       quantity 

@@ -28,6 +28,8 @@ export interface IBasketProduct {
 
 export interface IBasketItem {
   id: number;
+  title: string;
+  price?: string;
   quantity: number;
   total_price: string;
   product: IBasketProduct;

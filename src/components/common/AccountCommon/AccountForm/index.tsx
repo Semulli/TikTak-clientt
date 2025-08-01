@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 
 interface ExtendedUserFormData extends UserFormData {
   img_url?: string;
+  
 }
 
 export default function AccountForm() {
@@ -22,6 +23,7 @@ export default function AccountForm() {
     password: "",
     confirmPassword: "",
     img_url: "",
+    
   };
 
   const [formData, setFormData] = useState<ExtendedUserFormData>(initialData);

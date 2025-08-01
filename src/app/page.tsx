@@ -7,6 +7,7 @@ import Layout from "@/layout";
 
 import { getCampaigns } from "@/services/fetchDatas";
 import { useEffect, useState } from "react";
+import { Toaster } from "react-hot-toast";
 // import Image from "next/image";
 
 export default function Home() {
@@ -23,6 +24,7 @@ export default function Home() {
   }, []);
   return (
     <Layout>
+      <Toaster />
       <div className=" px-[30px] py-10">
         <section className=" mb-10">
           <CampaignCarousel campaigns={campaigns} />
