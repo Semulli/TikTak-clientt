@@ -1,19 +1,32 @@
 "use client";
-import React from "react";
+
+import React, { useEffect, useState } from "react";
 import { Menu, Skeleton } from "antd";
-import type { MenuProps } from "antd"; // 🔥 Əlavə bu
+import type { MenuProps } from "antd";
 import { UseCategories } from "@/hooks/useCategories";
-import { useRouter, useSearchParams } from "next/navigation";
-import '../../../app/globals.css';
+import { useRouter } from "next/navigation";
+import "../../../app/globals.css";
 import Breadcrumb from "@/components/custom/Breadcrumb";
 
 const SideBar = () => {
-  const { categories, loading } = UseCategories();
-  const searchParams = useSearchParams();
-  const categoryName = searchParams.get("categoryName");
-  const selectedCategoryId = searchParams.get("categoryId");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    null
+  );
+  const [categoryName, setCategoryName] = useState<string | null>(null);
 
+  const { categories, loading } = UseCategories();
   const router = useRouter();
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const selectedCategoryid = params.get("categoryId");
+      const categoryName = params.get("categoryName");
+
+      setSelectedCategoryId(selectedCategoryid);
+      setCategoryName(categoryName);
+    }
+  }, []);
 
   const items: MenuProps["items"] = categories.map((cat) => ({
     key: String(cat.id),
@@ -42,6 +55,7 @@ const SideBar = () => {
               );
               const name = selectedCategory?.name || "Kateqoriya";
               const encodedName = encodeURIComponent(name);
+
               router.push(
                 `/products?categoryName=${encodedName}&categoryId=${key}`
               );
