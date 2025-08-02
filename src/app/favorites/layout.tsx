@@ -22,7 +22,7 @@ export default function FavoriteLayout({
         <main >{children}</main>
 
         {/* Sağ Panel: Səbət */}
-        <aside className="p-6">
+        <aside className="pt-[20px] pr-5">
           <BasketCard />
         </aside>
       </div>

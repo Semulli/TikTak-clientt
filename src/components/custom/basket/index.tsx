@@ -22,20 +22,7 @@ export default function BasketCard() {
     fetchBasket();
   }, [fetchBasket]);
 
-  // Error state
-  if (error) {
-    return (
-      <div className="text-center p-4">
-        <p className="text-red-500 mb-4">{error}</p>
-        <button
-          onClick={() => fetchBasket()}
-          className="px-4 py-2 bg-[#1C1B33] text-white rounded-lg"
-        >
-          Yenidən cəhd et
-        </button>
-      </div>
-    );
-  }
+
 
   return (
     <>

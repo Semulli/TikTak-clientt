@@ -18,7 +18,7 @@ export default function CategoriesCards() {
   }, [router]);
 
   return (
-    <div className="flex flex-wrap justify-center gap-6 p-6 ">
+    <div className="flex flex-wrap gap-6 p-6 ">
       {categories.map((cat) => (
         <div
           key={cat.id}
@@ -29,18 +29,17 @@ export default function CategoriesCards() {
               )}&categoryId=${cat.id}`
             )
           }
-          className="w-[160px] h-[160px] bg-white rounded-2xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition duration-300 cursor-pointer group"
+          className="w-[160px] h-[160px] bg-white rounded-2xl shadow-xl hover:shadow-lg transform hover:-translate-y-1 transition duration-300 cursor-pointer group"
         >
-          <div className="relative w-[90px] h-[90px] rounded-[10px] overflow-hidden  mx-auto mt-4">
+          <div className="relative w-[90px] h-[90px]  overflow-hidden  mx-auto  ">
             <img
               src={cat?.img_url}
               alt={cat?.name}
-             
-              className="rounded-[10px] object-contain mx-auto mt-4 bg-gray-100"
+              className="rounded-[10px] object-contain mt-4 bg-gray-100"
             />
           </div>
           <div className="p-2 flex flex-col items-center justify-center h-[84px]">
-            <p className="font-semibold text-gray-800 text-xs text-center line-clamp-2">
+            <p className="font-semibold mb-5 text-gray-800 text-xs text-center line-clamp-2">
               {cat?.name}
             </p>
           </div>

@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
 import { FiHeart } from "react-icons/fi";
 import { useRouter, usePathname } from "next/navigation";
@@ -9,11 +10,12 @@ import { getProducts } from "@/services/fetchDatas";
 import SearchResult from "../common/searchResult";
 
 export default function Navbar() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false); // default false
-  const { push } = useRouter();
+  const router = useRouter();
   const pathname = usePathname();
+
   const { items } = useBasket();
   const { favorites } = useFavoriteStore();
+
   const isHome = pathname === "/";
   const basketCount = items.reduce((sum, i) => sum + i.quantity, 0);
   const favoriteCount = favorites.length;
@@ -21,37 +23,57 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (searchQuery.trim() === "") {
-        setSearchResults([]);
-        return;
-      }
-      const products = await getProducts(searchQuery);
-      setSearchResults(products || []);
-    };
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-    const timeout = setTimeout(fetchData, 500); // debounce
-    return () => clearTimeout(timeout);
-  }, [searchQuery]);
-
+  // Login status check
   useEffect(() => {
-    const token = typeof window !== "undefined" && localStorage.getItem("access_token");
-    setIsLoggedIn(!!token); 
+    const token =
+      typeof window !== "undefined"
+        ? localStorage.getItem("access_token")
+        : null;
+    setIsLoggedIn(!!token);
   }, []);
 
+  // Search API call with debounce
+  useEffect(() => {
+    if (searchQuery.trim() === "") {
+      setSearchResults([]);
+      return;
+    }
+
+    const fetchData = async () => {
+      try {
+        const products = await getProducts(searchQuery.trim());
+        if (!products || products.length === 0) {
+          // Nəticə yoxdursa 2 saniyə sonra redirect
+          setTimeout(() => {
+            router.push("/404");
+          }, 2000);
+        } else {
+          setSearchResults(products);
+        }
+      } catch (error) {
+        console.error("Search error:", error);
+        setSearchResults([]);
+      }
+    };
+
+    const debounceTimeout = setTimeout(fetchData, 500); // 500ms debounce
+    return () => clearTimeout(debounceTimeout);
+  }, [searchQuery, router]);
+
   const handleLoginClick = () => {
-    push("/login");
+    router.push("/login");
   };
 
   return (
     <nav className="w-full bg-white p-4">
       <div className="flex items-center justify-between">
-        {/* Sol: Logo və ünvan */}
+        {/* Sol: Logo və Ünvan */}
         <div className="flex items-center gap-6">
           <span
             className="text-3xl font-extrabold tracking-tight text-[#23263B] cursor-pointer"
-            onClick={() => push(ROUTER.HOME)}
+            onClick={() => router.push(ROUTER.HOME)}
           >
             TIK TAK
           </span>
@@ -72,9 +94,10 @@ export default function Navbar() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-[400px] px-4 py-2 rounded-lg border border-[#E5E7EB] bg-[#F7F7FB] focus:outline-none focus:ring-2 focus:ring-green-200 text-sm"
+              autoComplete="off"
             />
-            {searchQuery && (
-              <div className="absolute top-full mt-2 z-50 w-[500px]">
+            {searchQuery && searchResults.length > 0 && (
+              <div className="absolute top-full mt-2 z-50 w-[500px] bg-white rounded-lg shadow-md max-h-72 overflow-auto">
                 <SearchResult products={searchResults} query={searchQuery} />
               </div>
             )}
@@ -85,19 +108,16 @@ export default function Navbar() {
         <div className="flex items-center gap-8 text-[#23263B] text-[15px] font-medium">
           {isLoggedIn ? (
             <>
-              <button className="flex items-center gap-2 cursor-pointer">
-                <img
-                  src="/person.svg"
-                  alt="Hesabım"
-                  width={20}
-                  height={20}
-                  onClick={() => push(ROUTER.ACCOUNT)}
-                />
+              <button
+                className="flex items-center gap-2 cursor-pointer"
+                onClick={() => router.push(ROUTER.ACCOUNT)}
+              >
+                <img src="/person.svg" alt="Hesabım" width={20} height={20} />
                 Hesabım
               </button>
               <button
                 className="flex items-center gap-2 cursor-pointer"
-                onClick={() => push(ROUTER.FAVORITES)}
+                onClick={() => router.push(ROUTER.FAVORITES)}
               >
                 <div className="relative">
                   <FiHeart className="w-6 h-6" />
@@ -111,7 +131,7 @@ export default function Navbar() {
               </button>
               <button
                 className="relative flex items-center gap-2 cursor-pointer"
-                onClick={() => push("/basket")}
+                onClick={() => router.push(ROUTER.BASKET)}
               >
                 <div className="relative">
                   <img

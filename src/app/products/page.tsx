@@ -9,7 +9,7 @@ import { getProductsById } from '@/services/fetchDatas'
 // :arrow_down: Dynamic import + SSR disabled
 const ProductsCards = dynamic(() => import('@/components/common/productCards'), {
   ssr: false,
-  loading: () => <div className="py-10 text-center">Məhsullar yüklənir...</div>
+  loading: () => <div className="py-10 flex items-center justify-center text-center">Məhsullar yüklənir...</div>
 })
 export default function ProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState<IProducts | null>(null)

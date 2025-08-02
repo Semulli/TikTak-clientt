@@ -32,7 +32,7 @@ export default function FavoritesPage() {
           return (
             <div
               key={product.id}
-              className="bg-white rounded-xl shadow-md hover:shadow-lg transition duration-300 flex flex-col items-center text-center p-4 w-[155px]"
+              className="bg-white rounded-xl shadow-md hover:shadow-lg transition duration-300 flex flex-col items-center text-center p-4 w-[180px]"
             >
               <div className="relative w-20 h-20 mb-3">
                 {product.img_url && product.img_url.trim() !== "" ? (
@@ -56,7 +56,7 @@ export default function FavoritesPage() {
                 )}
               </div>
 
-              <p className="font-[700] text-gray-900 text-[16px] line-clamp-2">
+              <p className="font-[700] text-gray-900 text-[16px] ">
                 {product.title}
               </p>
               <p className="text-[#000] text-[15px] mt-1">{product.price} AZN</p>

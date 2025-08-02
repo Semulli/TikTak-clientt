@@ -17,15 +17,48 @@ const SideBar = () => {
   const { categories, loading } = UseCategories();
   const router = useRouter();
 
+  // SSR uyğun query oxuma və dinamik refresh
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const updateParamsFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       const selectedCategoryid = params.get("categoryId");
       const categoryName = params.get("categoryName");
 
       setSelectedCategoryId(selectedCategoryid);
       setCategoryName(categoryName);
-    }
+    };
+
+    // İlk mount zamanı oxu
+    updateParamsFromUrl();
+
+    // Route dəyişəndə oxu
+    window.addEventListener("popstate", updateParamsFromUrl);
+
+    // Push & replace üçün öz event-lər yarat (çünki native olaraq yoxdur)
+    const originalPushState = history.pushState;
+    const originalReplaceState = history.replaceState;
+
+    const fireChangeEvent = () => {
+      const event = new Event("popstate");
+      window.dispatchEvent(event);
+    };
+
+    history.pushState = function (...args) {
+      originalPushState.apply(this, args);
+      fireChangeEvent();
+    };
+
+    history.replaceState = function (...args) {
+      originalReplaceState.apply(this, args);
+      fireChangeEvent();
+    };
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("popstate", updateParamsFromUrl);
+      history.pushState = originalPushState;
+      history.replaceState = originalReplaceState;
+    };
   }, []);
 
   const items: MenuProps["items"] = categories.map((cat) => ({
@@ -39,7 +72,8 @@ const SideBar = () => {
         <Breadcrumb category={categoryName || undefined} />
         <h1 className="text-2xl font-bold text-black">Kateqoriyalar</h1>
       </div>
-      <div className="w-[250px] flex-shrink-0 bg-[#fff] p-[14px] rounded-xl shadow-md overflow-y-auto max-h-[300px]">
+
+      <div className="w-[250px] flex-shrink-0 bg-[#fff] p-[10px] rounded-xl shadow-md overflow-y-auto h-[290px]">
         {loading ? (
           <Skeleton active title={false} paragraph={{ rows: 6 }} />
         ) : (
@@ -47,7 +81,8 @@ const SideBar = () => {
             mode="vertical"
             selectable
             selectedKeys={[selectedCategoryId || ""]}
-            style={{ color: "#000", border: "none" }}
+            className="custom-menu"
+            style={{ border: "none", color: "#000" }}
             items={items}
             onClick={({ key }) => {
               const selectedCategory = categories.find(

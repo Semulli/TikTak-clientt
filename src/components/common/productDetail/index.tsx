@@ -37,7 +37,7 @@ export default function ProductDetailCard({
   };
 
   return (
-    <div className="bg-white p-5 rounded-xl shadow-md w-[570px] h-[420px] overflow-y-auto mx-auto mt-[86px]">
+    <div className="bg-white p-5 rounded-xl shadow-md w-[560px] h-[420px] overflow-y-auto mx-auto mt-[86px]">
       <div className="flex justify-between items-center mb-4">
         <button
           onClick={onBack}
