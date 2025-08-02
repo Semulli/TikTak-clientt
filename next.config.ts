@@ -1,6 +1,6 @@
-/** @type {import('next').NextConfig} */
+/** @type {import('next').NextConfig}*/
 const nextConfig = {
-  // heç bir experimental ayar əlavə etməyə ehtiyac yoxdur
+  reactStrictMode: true,
+  swcMinify: true,
 };
-
 module.exports = nextConfig;
