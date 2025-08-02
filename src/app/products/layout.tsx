@@ -1,4 +1,4 @@
-"use client";
+// "use client";
 import Navbar from "@/components/custom/Navbar";
 import SideBar from "@/components/custom/sideBar/sideBar";
 import BasketCard from "@/components/custom/basket";
@@ -35,7 +35,7 @@ export default function ProductsLayout({
         {/* Mərkəz Kontent */}
         <main className="flex-1 mt-5">{children}</main>
         {/* Sağ Panel: Səbət */}
-        <aside className=" pt-[60px]">
+        <aside className=" pt-[65px]">
           <BasketCard />
         </aside>
       </div>

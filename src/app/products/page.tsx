@@ -6,15 +6,13 @@ import { IProducts } from "@/interface";
 import ProductDetailCard from "@/components/common/productDetail";
 import ProductsCards from "@/components/common/productCards";
 import { getProductsById } from "@/services/fetchDatas";
-import { useSearchParams } from "next/navigation";
+// import { useSearchParams } from "next/navigation";
 
-function ProductsPageContent() {
-  const [selectedProduct, setSelectedProduct] = useState<IProducts | null>(null);
 
-  const searchParams = useSearchParams();
-  const categoryName = searchParams.get("categoryName");
 
-  const handleSelect = async (id: number) => {
+export default function ProductsPage() {
+    const [selectedProduct, setSelectedProduct] = useState<IProducts | null>(null);
+    const handleSelect = async (id: number) => {
     try {
       const data = await getProductsById(id);
       setSelectedProduct(data);
@@ -22,9 +20,9 @@ function ProductsPageContent() {
       console.error("Error fetching product detail:", err);
     }
   };
-
   return (
-    <div>
+    <Suspense fallback={<div className="py-10 text-center">Yüklənir...</div>}>
+      <div>
       {selectedProduct ? (
         <ProductDetailCard
           product={selectedProduct}
@@ -36,13 +34,6 @@ function ProductsPageContent() {
         </Suspense>
       )}
     </div>
-  );
-}
-
-export default function ProductsPage() {
-  return (
-    <Suspense fallback={<div className="py-10 text-center">Yüklənir...</div>}>
-      <ProductsPageContent />
     </Suspense>
   );
 }

@@ -1,8 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    esmExternals: false,
-  },
+  // heç bir experimental ayar əlavə etməyə ehtiyac yoxdur
 };
 
 module.exports = nextConfig;
