@@ -4,6 +4,7 @@ import {
   addProducts,
   getBasketData,
   removeAllProducts,
+  removeOneProducts,
   removeProduct,
 } from "@/services/fetchDatas";
 
@@ -51,7 +52,7 @@ interface BasketStore {
   addToBasket: (productId: number) => Promise<void>;
   removeFromBasket: (productId: number) => Promise<void>;
   clearBasket: () => Promise<void>;
-
+  decrementFromBasket: (productId: number) => Promise<void>;
   getTotalItems: () => number;
   getTotalPrice: () => number;
   getItemById: (productId: number) => IBasketItem | undefined;
@@ -136,6 +137,27 @@ export const useBasketStore = create<BasketStore>()(
           set({ error: null });
 
           const response = await removeProduct(productId);
+
+          if (response && response.items !== undefined) {
+            const { items, count, total } = response;
+            set({
+              items: Array.isArray(items) ? items : [],
+              total: total || "0.00",
+              count: count || 0,
+            });
+          } else {
+            await get().fetchBasket();
+          }
+        } catch (error) {
+          console.error("Remove from basket error:", error);
+          set({ error: "Məhsul silinmədi" });
+        }
+      },
+      decrementFromBasket: async (productId: number) => {
+        try {
+          set({ error: null });
+
+          const response = await removeOneProducts(productId);
 
           if (response && response.items !== undefined) {
             const { items, count, total } = response;

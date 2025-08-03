@@ -74,6 +74,15 @@ export const removeAllProducts = async () => {
   }
 };
 
+export const removeOneProducts = async (id: number) => {
+  try {
+    const res = await api.post(`/basket/${id}/remove`);
+    return res.data.data;
+  } catch (error) {
+    console.log(error);
+  }
+};
+
 // profile
 
 export const getProfile = async () => {
