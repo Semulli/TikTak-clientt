@@ -1,4 +1,3 @@
-// ProductsPage.tsx
 'use client'
 import React, { useState, Suspense } from 'react'
 import 'antd/dist/reset.css'
@@ -6,13 +5,20 @@ import { IProducts } from '@/interface'
 import ProductDetailCard from '@/components/common/productDetail'
 import dynamic from 'next/dynamic'
 import { getProductsById } from '@/services/fetchDatas'
-// :arrow_down: Dynamic import + SSR disabled
+import { Spin } from 'antd'  // Ant Design spinner import
+
 const ProductsCards = dynamic(() => import('@/components/common/productCards'), {
   ssr: false,
-  loading: () => <div className="py-10 flex items-center justify-center text-center">Məhsullar yüklənir...</div>
+  loading: () => (
+    <div className="py-10 flex items-center justify-center text-center">
+      <Spin size="large" className="custom-spin"  />
+    </div>
+  )
 })
+
 export default function ProductsPage() {
   const [selectedProduct, setSelectedProduct] = useState<IProducts | null>(null)
+
   const handleSelect = async (id: number) => {
     try {
       const data = await getProductsById(id)
@@ -21,6 +27,7 @@ export default function ProductsPage() {
       console.error('Error fetching product detail:', err)
     }
   }
+
   return (
     <div>
       {selectedProduct ? (

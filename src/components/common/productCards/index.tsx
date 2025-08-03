@@ -17,7 +17,7 @@ export default function ProductsCards({ onSelect }: ProductsCardsProps) {
   const [searchValue, setSearchValue] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { items, addToBasket, removeFromBasket } = useBasket();
+  const { items, addToBasket, decrementFromBasket } = useBasket();
 
   // URL-dən parametrləri al
   useEffect(() => {
@@ -68,7 +68,7 @@ export default function ProductsCards({ onSelect }: ProductsCardsProps) {
 
   const handleRemove = (e: React.MouseEvent, id: number) => {
     e.stopPropagation();
-    removeFromBasket(id);
+    decrementFromBasket(id);
   };
 
   // Loading UI
