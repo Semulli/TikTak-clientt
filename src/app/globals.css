@@ -34,3 +34,7 @@ body {
   color: #000;
   border-radius: 8px;
 }
+/* global.css və ya module içində */
+.custom-spin .ant-spin-dot-item {
+  background-color: #92d871 !important;
+}

@@ -22,9 +22,9 @@ export default function ProductDetailCard({
   onBack,
   onToggleFavorite,
 }: ProductDetailCardProps) {
-  const { addToBasket } = useBasket();
   const [quantity, setQuantity] = useState(1);
   const { toggleFavorite, isFavorite } = useFavoriteStore();
+  const { count, addToBasket, decrementFromBasket } = useBasket();
 
   const handleFavorite = () => {
     toggleFavorite(product);
@@ -92,16 +92,16 @@ export default function ProductDetailCard({
             <div className="flex items-center gap-4 mb-6">
               <div className="flex items-center bg-[#F5F5F5] px-3 py-1 rounded-full">
                 <button
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  onClick={() => decrementFromBasket(product.id)}
                   className="text-lg text-black"
                 >
                   –
                 </button>
                 <span className="mx-3 text-[14px] font-medium text-[#1C1B33]">
-                  {quantity} kq
+                  {count} kq
                 </span>
                 <button
-                  onClick={() => setQuantity((q) => q + 1)}
+                  onClick={() => addToBasket(product.id)}
                   className="text-lg text-gray-700"
                 >
                   +

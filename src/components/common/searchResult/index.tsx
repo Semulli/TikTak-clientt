@@ -9,7 +9,12 @@ interface Product {
   title: string;
   price: number;
   img_url: string;
+  category: {
+    id: number;
+    name: string;
+  };
 }
+
 
 interface SearchResultProps {
   products: Product[];
@@ -29,7 +34,9 @@ const SearchResult: React.FC<SearchResultProps> = ({ products, query }) => {
     <div className="p-4 bg-white rounded-xl shadow-lg max-w-2xl mx-auto">
       {products.map((product) => (
         <Link
-          href={`/product/${product.id}`}
+          href={`/products?categoryName=${encodeURIComponent(
+            product.category.name
+          )}&categoryId=${product.category.id}`}
           key={product.id}
           className="flex items-center gap-4 border-b border-gray-100 py-4 hover:bg-gray-50 transition-all"
         >
